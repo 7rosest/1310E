@@ -1,7 +1,0 @@
-eclipse.preferences.version=1
-encoding//src/app/stcm/cmux.c=UTF-8
-encoding//src/app/update/uds_routine_control.c=UTF-8
-encoding//src/include/pdu_decode.h=UTF-8
-encoding//src/midware/ecall/at.c=UTF-8
-encoding//src/midware/ecall/pdu_decode.h=UTF-8
-encoding//src/midware/tt/scm.c=UTF-8
