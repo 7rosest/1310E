@@ -1044,12 +1044,12 @@ return:       0 indicates success;
 static uint32_t uds_dtc_hex2dec(uint8_t *dtcchar)
 {
     uint8_t tempbuf[20];
-    uint32_t result;
+    uint32_t result = 0;
 
     memset(tempbuf, 0x00, sizeof(tempbuf));
     strcat((char *)tempbuf, "0x");
     strcat((char *)tempbuf, (const char *)dtcchar);
-    //result = strtoul((const char *)tempbuf, 0, 16);
+    result = strtoul((const char *)tempbuf, 0, 16);
 
     return result;
 

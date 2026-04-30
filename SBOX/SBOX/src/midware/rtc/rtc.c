@@ -69,23 +69,23 @@ int rtc_time_get(struct app_rtc_time *app_tm)
 	{
 		return;
 	}
-//	RTC_TIME tm;
-//	rtc_time_get_interface(&tm);
-//		app_tm->tm_year = tm.tm_year;
-//		app_tm->tm_mon = tm.tm_mon;
-//		app_tm->tm_mday = tm.tm_mday;
-//		app_tm->tm_hour = tm.tm_hour;
-//		app_tm->tm_min = tm.tm_min;
-//		app_tm->tm_sec = tm.tm_sec;
+	RTC_TIME tm;
+	rtc_time_get_interface(&tm);
+		app_tm->tm_year = tm.tm_year;
+		app_tm->tm_mon = tm.tm_mon;
+		app_tm->tm_mday = tm.tm_mday;
+		app_tm->tm_hour = tm.tm_hour;
+		app_tm->tm_min = tm.tm_min;
+		app_tm->tm_sec = tm.tm_sec;
 
-	CTime tmr;
-	PCF85163_getTime(&tmr);
-	app_tm->tm_year = tmr.nYear+2000;
-	app_tm->tm_mon = tmr.nMonth;
-	app_tm->tm_mday = tmr.nDay;
-	app_tm->tm_hour = tmr.nHour;
-	app_tm->tm_min = tmr.nMin;
-	app_tm->tm_sec = tmr.nSec;
+//	CTime tmr;
+//	PCF85163_getTime(&tmr);
+//	app_tm->tm_year = tmr.nYear+2000;
+//	app_tm->tm_mon = tmr.nMonth;
+//	app_tm->tm_mday = tmr.nDay;
+//	app_tm->tm_hour = tmr.nHour;
+//	app_tm->tm_min = tmr.nMin;
+//	app_tm->tm_sec = tmr.nSec;
 }
   
 
@@ -95,36 +95,36 @@ int rtc_time_set(struct app_rtc_time *app_tm)
 	{
 		return;
 	}
-//	RTC_TIME tm;
-//	tm.tm_year = app_tm->tm_year;
-//	tm.tm_mon = app_tm->tm_mon;
-//	tm.tm_mday = app_tm->tm_mday;
-//	tm.tm_hour = app_tm->tm_hour;
-//	tm.tm_min = app_tm->tm_min;
-//	tm.tm_sec = app_tm->tm_sec;
-//
-//    rtc_time_set_interface(&tm);
+	RTC_TIME tm;
+	tm.tm_year = app_tm->tm_year;
+	tm.tm_mon = app_tm->tm_mon;
+	tm.tm_mday = app_tm->tm_mday;
+	tm.tm_hour = app_tm->tm_hour;
+	tm.tm_min = app_tm->tm_min;
+	tm.tm_sec = app_tm->tm_sec;
 
-	CTime tmr = {0};
-	tmr.nYear = app_tm->tm_year;
-	tmr.nMonth = app_tm->tm_mon;
-	tmr.nDay = app_tm->tm_mday;
-	tmr.nHour = app_tm->tm_hour;
-	tmr.nMin = app_tm->tm_min;
-	tmr.nSec = app_tm->tm_sec;
-	PCF85163_setTime( tmr ,1 );
+    rtc_time_set_interface(&tm);
+
+//	CTime tmr = {0};
+//	tmr.nYear = app_tm->tm_year;
+//	tmr.nMonth = app_tm->tm_mon;
+//	tmr.nDay = app_tm->tm_mday;
+//	tmr.nHour = app_tm->tm_hour;
+//	tmr.nMin = app_tm->tm_min;
+//	tmr.nSec = app_tm->tm_sec;
+//	PCF85163_setTime( tmr ,1 );
 }
 
 void rtc_init(void)//ecall Óë dbgµ÷ÓÃ
 {
-	i2c_init();
-	PCF85163_getVL();
-	PCF85163_clear_rtc_wake_flag();
-	PCF85163_set_rtc_wake_min(0,0);
-	PCF85163_set_rtc_wake_hour(0,0);
-	PCF85163_set_rtc_wake_day(0,0);
+//	i2c_init();
+//	PCF85163_getVL();
+//	PCF85163_clear_rtc_wake_flag();
+//	PCF85163_set_rtc_wake_min(0,0);
+//	PCF85163_set_rtc_wake_hour(0,0);
+//	PCF85163_set_rtc_wake_day(0,0);
 //	rtc_time_set(&default_time);
-//    rtc_init_interface();
+    rtc_init_interface();
 
 }
 

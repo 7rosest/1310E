@@ -160,6 +160,22 @@ void ble_uart_printf(void *fmt, ...)
     va_end(arg);
     vPortFree(uart_out_data);
 }
+uint8_t g_filecache[256];
+void cm_backtrace_printf(void *fmt, ...)
+{
+
+    va_list arg;
+    /* UART Print */
+    va_start(arg, fmt);
+    vsprintf((char*)&g_filecache[0], (char*)fmt, arg);
+    uint32_t cnt = 0;
+	while (uart_txfifo_empty_interface(DEBUG_UART) != true)
+    	{
+    		vTaskDelay(1);
+    	}
+    uart_transmit_interface(DEBUG_UART, (uint8_t *)g_filecache,strlen((char *)g_filecache),1000000);
+    va_end(arg);
+}
 
 
 /* command list */
@@ -804,7 +820,7 @@ static void dbg(uint8_t cmdSource,uint32_t instance,unsigned int  argc, unsigned
 	Debug_Printf(PRINT_LEVEL_LOG,"Example: dbg cmux_voice <0|1>  (disable|enable all)\n");
 	Debug_Printf(PRINT_LEVEL_LOG,"         dbg cmux_ppp   <0|1>  (disable|enable all)\r\n");
 }
-//extern int SET_GPS_PRINTF;
+
 extern int SET_VINVOL_PRINTF;
 extern int log_print_flage;
 extern uint8_t scm_dbg;
@@ -838,8 +854,7 @@ static void setdbg(uint8_t cmdSource,uint32_t instance,unsigned int  argc, unsig
 
       case  1:  //gnss
       {
-//    	  SET_GPS_PRINTF = printf_flage;
-//    	  Debug_Printf(PRINT_LEVEL_LOG,"gnss printf \r\n");
+
       break;
       }
       case  2: //at
@@ -3303,8 +3318,6 @@ void checkcmd(void)
         mask &= ( ~ TASK_SYS_EVENT_READ );
         runcmd();
     }
-    
-    
 }
 //
 /* Asynchronously receive callback function. */

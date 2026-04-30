@@ -4,7 +4,6 @@
 #include "stdio.h"
 #include "../midware/pm/power.h"
 #include <string.h>
-#include "../midware/gps/gps.h"
 #include "../midware/flash/flash.h"
 #include "semphr.h"
 #include "../midware/rtc/rtc.h"
@@ -338,8 +337,8 @@ void sys_version_check()
 			Debug_Printf(PRINT_LEVEL_LOG,"btl_version:%s %s\r\n",version.major_ver,version.minor_ver);
 			Debug_Printf(PRINT_LEVEL_LOG,"boot version is abnormal\r\n");
 			m_log("boot version is abnormal\r\n");
-//			PamBuffer.BootValid = 0x01;   //APP升级后改为 03; 01是有效; 00是无效;02是升级中
-//			write_param();
+			PamBuffer.BootValid = 0x01;   //APP升级后改为 03; 01是有效; 00是无效;02是升级中
+			write_param();
 		}
 	}
 }

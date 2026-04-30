@@ -23,7 +23,7 @@
 //#include "Power_Ip_BOARD_InitPeripherals_PBcfg.h"
 #include "C40_Ip.h"
 #include "FlexCAN_Ip.h"
-#include "Lpi2c_Ip.h"
+
 #include "FlexCAN_Ip_HwAccess.h"
 
 #include "CDD_Rm_Ipw_Cfg.h"

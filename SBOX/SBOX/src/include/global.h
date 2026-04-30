@@ -12,7 +12,7 @@
 #include "semphr.h"
 
 
-#define MINOR_VER "V20260401_1"
+#define MINOR_VER "V20260417_1"
 
 // #define BOOT_MAJOR_VER "BOOT V0.00"
 // #define BOOT_MINOR_VER "V20250430_4"
@@ -81,6 +81,7 @@ extern void dbg_uart_printf(void *fmt, ...);
 extern void ble_uart_printf(void *fmt, ...);
 extern void m_log(void *fmt, ...);
 extern void ShellPrintf (uint8_t cmdSource,uint32_t instance,const char *buf, int len);
+extern void cm_backtrace_printf(void *fmt, ...);
 extern void sys_msleep(uint32_t ms);
 extern bool gEnginnerModeFlag;
 extern uint8_t sbox_cmgs_state;

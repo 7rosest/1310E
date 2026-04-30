@@ -1,7 +1,9 @@
 #ifndef RTC_H_
 #define RTC_H_
 
-#include "exrtc.h"
+
+
+#define USE_EX_RTC
 
 struct app_rtc_time {
     uint32_t tm_sec;   /* seconds, 0~61 */
@@ -14,9 +16,5 @@ struct app_rtc_time {
 int rtc_time_get(struct app_rtc_time *ptm);
 int rtc_time_set(struct app_rtc_time *ptm);
 unsigned int Rtc_ConvertTimeDateToSeconds(const struct app_rtc_time *timeDate);
-void PCF85163_set_rtc_wake_min(uint8_t min, uint8_t alarm);
-void PCF85163_set_rtc_wake_flag();
-void PCF85163_clear_rtc_wake_flag();
-void PCF85163_set_rtc_wake_hour(uint8_t hour, uint8_t alarm);
-void PCF85163_set_rtc_wake_day(uint8_t day, uint8_t alarm);
+
 #endif

@@ -667,35 +667,35 @@ extern void cfg_save_exflash();
 extern xSemaphoreHandle LOG_MUTEX, LOG_WRITE_MUTEX, FLASH_WRITE_MUTEX;
 void PowerDown(void)
 {
-	if((wakeup_source_mask & RTC_WAKEUP_EVENT)  ? 1 : 0)
-	{
-		Debug_Printf(PRINT_LEVEL_LOG, "rtc wake, MCU_hold_PORT = 0\r\n");
-		PowerCtrlX(BT_PWR_EN,ON);
-		write_gpio_output(MCU_hold_PORT,MCU_hold_PIN,0);
-	}
-	else
-	{
-		if(0 == rtc_test_flag)
-		{
-			Debug_Printf(PRINT_LEVEL_LOG, "sleep wait 8 hour wake\r\n");
-			struct app_rtc_time time;
-			rtc_time_get(&time);
-			uint8_t temp = (time.tm_hour + 8)%24;
-			PCF85163_set_rtc_wake_flag();
-			PCF85163_set_rtc_wake_hour(temp,1);
-			PCF85163_set_rtc_wake_min(time.tm_min,1);
-		}
-		else
-		{
-			Debug_Printf(PRINT_LEVEL_LOG, "sleep wait 3 min wake\r\n");
-			PCF85163_clear_rtc_wake_flag();
-			struct app_rtc_time time;
-			rtc_time_get(&time);
-			uint8_t temp = (time.tm_min + 3)%60;
-			PCF85163_set_rtc_wake_flag();
-			PCF85163_set_rtc_wake_min(temp,1);
-		}
-	}
+//	if((wakeup_source_mask & RTC_WAKEUP_EVENT)  ? 1 : 0)
+//	{
+//		Debug_Printf(PRINT_LEVEL_LOG, "rtc wake, MCU_hold_PORT = 0\r\n");
+//		PowerCtrlX(BT_PWR_EN,ON);
+//		write_gpio_output(MCU_hold_PORT,MCU_hold_PIN,0);
+//	}
+//	else
+//	{
+//		if(0 == rtc_test_flag)
+//		{
+//			Debug_Printf(PRINT_LEVEL_LOG, "sleep wait 8 hour wake\r\n");
+//			struct app_rtc_time time;
+//			rtc_time_get(&time);
+//			uint8_t temp = (time.tm_hour + 8)%24;
+//			PCF85163_set_rtc_wake_flag();
+//			PCF85163_set_rtc_wake_hour(temp,1);
+//			PCF85163_set_rtc_wake_min(time.tm_min,1);
+//		}
+//		else
+//		{
+//			Debug_Printf(PRINT_LEVEL_LOG, "sleep wait 3 min wake\r\n");
+//			PCF85163_clear_rtc_wake_flag();
+//			struct app_rtc_time time;
+//			rtc_time_get(&time);
+//			uint8_t temp = (time.tm_min + 3)%60;
+//			PCF85163_set_rtc_wake_flag();
+//			PCF85163_set_rtc_wake_min(temp,1);
+//		}
+//	}
 	cfg_save_exflash();
 	PowerCtrlX(VBAT_ON,OFF);
 	disable_irq();
@@ -719,8 +719,8 @@ void PowerDown(void)
     uart_abortrcv_interface(BLUETOOTH_UART);
     Lpuart_Uart_Ip_Deinit(BLUETOOTH_UART);
 
-    uart_abortrcv_interface(GPS_UART);
-    Lpuart_Uart_Ip_Deinit(GPS_UART);
+//    uart_abortrcv_interface(GPS_UART);
+//    Lpuart_Uart_Ip_Deinit(GPS_UART);
 
     uart_abortrcv_interface(DEBUG_UART);
     Lpuart_Uart_Ip_Deinit(DEBUG_UART);

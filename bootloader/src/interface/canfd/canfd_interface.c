@@ -1,0 +1,171 @@
+/*
+ * Copyright (c) INTEST. All rights reserved
+ * You should have received a copy of the License along with this program.
+ * If not, see <http://www.intest.cn>.
+ */
+#include <FreeRTOS.h>
+#include <task.h>
+
+#include "global.h"
+
+#include "queue.h"
+#include "semphr.h"
+#include "global.h"
+#include "timers.h"
+#include "../midware/can/can.h"
+#include "canfd_interface.h"
+
+#include "FlexCAN_Ip.h"
+#include "IntCtrl_Ip.h"
+#include "sbox_driver.h"
+
+
+extern void CAN4_ORED_0_31_MB_IRQHandler(void);
+extern void CAN4_ORED_IRQHandler(void);
+extern Flexcan_Ip_MsgBuffType rxData;
+
+Flexcan_Ip_DataInfoType rx_info =
+{
+	.msg_id_type = FLEXCAN_MSG_ID_STD,
+	.data_length = 64u,
+	.is_polling = false,
+	.is_remote = false,
+	.enable_brs = true,
+	.fd_enable = true,
+	.fd_padding = false
+};
+
+/*****************************************************************************
+ *Function   :flexcan_send_interface
+ *Description:can发送函数
+ *Notes      :
+ * @param[in]           can_frame 待发送can数据
+ * @return              none
+ *****************************************************************************/
+void flexcan_send_interface(CAN_dbc_data_t can_frame)
+{
+	Flexcan_Ip_DataInfoType trx_info = {0};
+
+	if(can_frame.isCANFDFrame > 1)
+	{
+		trx_info.fd_enable = 0;
+		trx_info.enable_brs = 0;
+	}
+	else
+	{
+		trx_info.fd_enable = can_frame.isCANFDFrame;
+		trx_info.enable_brs = can_frame.isCANFDFrame;
+	}
+
+	if(can_frame.len < 64)
+	{
+		trx_info.data_length = can_frame.len;
+	}
+	else
+	{
+		trx_info.data_length = 64;
+	}
+
+	if(can_frame.format > 1)
+	{
+		trx_info.msg_id_type = 0;
+	}
+	else
+	{
+		trx_info.msg_id_type = can_frame.format;
+	}
+
+	if(can_frame.type > 1)
+	{
+		trx_info.is_remote = 0;
+	}
+	else
+	{
+		trx_info.is_remote = can_frame.type;
+	}
+
+	trx_info.fd_padding = 0;
+
+	//if(FlexCAN_Ip_GetTransferStatus(INST_FLEXCAN_1, TX_MB_IDX)==FLEXCAN_STATUS_SUCCESS)
+    //中断发送
+    FlexCAN_Ip_Send(INST_FLEXCAN_4, TX_MB_IDX, &trx_info, can_frame.id, can_frame.data);
+    FlexCAN_Ip_MainFunctionWrite(INST_FLEXCAN_4, TX_MB_IDX);
+}
+
+void can_set_mode_interface(bool mode)
+{
+    Flexcan_Ip_StatusType freeze_status;
+    freeze_status = FlexCAN_Ip_EnterFreezeMode_Privileged(INST_FLEXCAN_4);
+    if(freeze_status == FLEXCAN_STATUS_SUCCESS)
+    {
+         FlexCAN_Ip_SetListenOnlyMode(INST_FLEXCAN_4, mode);
+    }
+    FlexCAN_Ip_ExitFreezeMode_Privileged(INST_FLEXCAN_4);
+}
+
+
+/*****************************************************************************
+ *Function   :can_init_interface
+ *Description:can初始化
+ *Notes      :
+ * @param[in]           callback 自定义can中断回调函数
+ * @return              none
+ *****************************************************************************/
+void can_init_interface()
+{
+	Flexcan_Ip_StatusType freeze_status;
+
+	//初始化flexcan
+	FlexCAN_Ip_Init(INST_FLEXCAN_4, &FlexCAN_State0, &FlexCAN_Config0);
+	//使能中断
+
+	IntCtrl_Ip_EnableIrq(FlexCAN4_0_IRQn);
+		IntCtrl_Ip_InstallHandler(FlexCAN4_0_IRQn, CAN4_ORED_IRQHandler, NULL_PTR);
+		IntCtrl_Ip_SetPriority(FlexCAN4_0_IRQn, 3);
+	IntCtrl_Ip_EnableIrq(FlexCAN4_1_IRQn);
+	IntCtrl_Ip_InstallHandler(FlexCAN4_1_IRQn, CAN4_ORED_0_31_MB_IRQHandler, NULL_PTR);
+	IntCtrl_Ip_SetPriority(FlexCAN4_1_IRQn, 3);
+
+	//MB[9]可接受ID为0x555,0x554的数据
+	freeze_status = FlexCAN_Ip_EnterFreezeMode_Privileged(INST_FLEXCAN_4);
+	if(freeze_status == FLEXCAN_STATUS_SUCCESS)
+	{
+		//设置filter类型为独立filter
+		FlexCAN_Ip_SetRxMaskType_Privileged(INST_FLEXCAN_4,FLEXCAN_RX_MASK_INDIVIDUAL);
+		//为单个MB设置filter
+//		FlexCAN_Ip_SetRxIndividualMask_Privileged(INST_FLEXCAN_4,RX_MB_IDX,(0x7fe << 18));
+
+		FlexCAN_Ip_SetRxIndividualMask_Privileged(INST_FLEXCAN_4,2,(0x7ff << 18));
+		FlexCAN_Ip_SetRxIndividualMask_Privileged(INST_FLEXCAN_4,6,(0x7ff << 18));
+		FlexCAN_Ip_SetRxIndividualMask_Privileged(INST_FLEXCAN_4,5,(0x7ff << 18));
+		FlexCAN_Ip_SetRxIndividualMask_Privileged(INST_FLEXCAN_4,4,(0x720 << 18));
+		FlexCAN_Ip_SetRxIndividualMask_Privileged(INST_FLEXCAN_4,3,(0x7c1 << 18));
+
+		FlexCAN_Ip_SetErrorInt_Privileged(INST_FLEXCAN_4,FLEXCAN_IP_INT_BUSOFF, true);
+	}
+	FlexCAN_Ip_ExitFreezeMode_Privileged(INST_FLEXCAN_4);
+
+	//设置接收MB
+//	FlexCAN_Ip_ConfigRxMb(INST_FLEXCAN_4, RX_MB_IDX, &rx_info, RX_MSG_ID);-----------------
+	FlexCAN_Ip_ConfigRxMb(INST_FLEXCAN_4, 2, &rx_info, RX_MSG_ID1);
+	FlexCAN_Ip_ConfigRxMb(INST_FLEXCAN_4, 6, &rx_info, RX_MSG_ID2);
+	FlexCAN_Ip_ConfigRxMb(INST_FLEXCAN_4, 5, &rx_info, RX_MSG_ID3);
+	FlexCAN_Ip_ConfigRxMb(INST_FLEXCAN_4, 4, &rx_info, RX_MSG_ID4);
+	FlexCAN_Ip_ConfigRxMb(INST_FLEXCAN_4, 3, &rx_info, RX_MSG_ID5);
+
+	FlexCAN_Ip_SetStartMode(INST_FLEXCAN_4);
+
+	uint8_t tx_data[8] = {0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37};
+//	FlexCAN_Ip_Send(INST_FLEXCAN_4, TX_MB_IDX, &rx_info, TX_MSG_ID, (uint8 *)&tx_data);
+
+	//中断接收
+//	FlexCAN_Ip_Receive(INST_FLEXCAN_4, RX_MB_IDX, &rxData, FALSE);---------------
+	FlexCAN_Ip_Receive(INST_FLEXCAN_4, 2, &rxData, FALSE);
+	FlexCAN_Ip_Receive(INST_FLEXCAN_4, 6, &rxData, FALSE);
+	FlexCAN_Ip_Receive(INST_FLEXCAN_4, 5, &rxData, FALSE);
+	FlexCAN_Ip_Receive(INST_FLEXCAN_4, 4, &rxData, FALSE);
+	FlexCAN_Ip_Receive(INST_FLEXCAN_4, 3, &rxData, FALSE);
+
+//	FlexCAN_Ip_Send(INST_FLEXCAN_4, TX_MB_IDX, &rx_info, TX_MSG_ID, (uint8 *)&tx_data);
+}
+

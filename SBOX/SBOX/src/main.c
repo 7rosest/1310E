@@ -17,6 +17,7 @@
 #include "./midware/adc/adc.h"
 #include "./midware/cfg/cfg_api.h"
 #include "../interface/gpio/gpio_interface.h"
+#include "../cm_backtrace/cm_backtrace.h"
 
 __attribute__ ((section(".my_heap"))) uint8_t ucHeap[RTOS_HEAP_SIZE_BLOCK1];
 uint8_t ucHeap2[RTOS_HEAP_SIZE_BLOCK2];
@@ -135,7 +136,7 @@ extern void SysManage_Task();
 void InitSystem_Entry(void *pvParameters)
 {
 	debuguart_init();
-
+	cm_backtrace_init("SBOX", "1.0", "1.0");
 	InitQueue();
 	/* initializes Semaphore */
 	InitSemaphore();
@@ -351,6 +352,7 @@ int main(void)
     addr[2] = read_gpio(HW_ADD2_PORT, HW_ADD2_PIN);
     if((addr[0] == 0) && (addr[1] == 1) && (addr[2] == 1))
     {
+
     	g_add_bt_flag = 1;
     }
 

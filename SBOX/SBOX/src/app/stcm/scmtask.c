@@ -712,14 +712,9 @@ int module_flt_check(int id)
 		}
 		return 1;
     }
-//    else
-//    {
-//    	UpdateSboxStatus(id + 2, 0);
-//    	return 0;
-//    }
-    Debug_Printf(PRINT_LEVEL_LOG,"111 return 0\r\n");
+
 	return 0;
-//    return (module_tbl[id].istmo==2?1:0);
+
 }
 
 extern bool gEnginnerModeFlag;
@@ -773,7 +768,7 @@ extern void IMER_Create(char *snr);
 uint8_t g_IfSendMsd = 0;
 extern bool gEnginnerModeFlag;
 extern uint8_t tt_gps[50];
-//extern bool get_gps_state();
+
 extern uint8_t up0_flag;
 extern uint8_t L1_flag;
 uint8_t tt_reset_cnt = 0;
@@ -869,7 +864,7 @@ void send_at_and_bt(TimerHandle_t pxTimer)
 //		}
 
 	scm_now_time = xTaskGetTickCount();//取当前时间进行判断
-	if (scm_now_time > (scm_rcv_time + 5500))
+	if (scm_now_time > (scm_rcv_time + 5000))
 	{
 		if(SCM_START_FLAGE)
 		{
@@ -1329,7 +1324,7 @@ void SCM300B_Task(void* pvParameters)//uart5
 //    scm_cmd_queue_init();
 	cmux_module_init();
 	xTaskCreate(at_Task, "at_Task", configMINIMAL_STACK_SIZE * 2, NULL, (tskIDLE_PRIORITY + 2), NULL);
-//	xTaskCreate(voice_Task, "voice_Task", configMINIMAL_STACK_SIZE * 2, NULL, (tskIDLE_PRIORITY + 2), NULL);
+	xTaskCreate(voice_Task, "voice_Task", configMINIMAL_STACK_SIZE * 2, NULL, (tskIDLE_PRIORITY + 2), NULL);
 
     scm_uart_init();
     scm_initQueue(&scmdataqueuq);  //初始化巨大的接收缓存 buff

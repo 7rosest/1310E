@@ -9,7 +9,6 @@
 #include "candbc_set.h"
 #include "../tboxcan/can_nm_autosar.h"
 #include "../app/log/log.h"
-#include "event_groups.h"
 
 extern void charge(bool state);
 extern int sys_start_time;
@@ -92,11 +91,8 @@ void BUSOFF_Task(void* pvParameters)
 
 TimerHandle_t wdi_timer;
 extern void rtc_init(void);
-//static int dog_time = 0;
 void wdi_handler(TimerHandle_t pxTimer)
 {
-//	Debug_Printf(PRINT_LEVEL_LOG,"dog_time = %d\r\n", xTaskGetTickCount() - dog_time);
-//	dog_time = xTaskGetTickCount();
 	toggle_gpio_output(WDI_PORT,WDI_PIN);
 }
 extern uint8_t wakeup_source_mask ;
@@ -126,7 +122,6 @@ uint8_t can_log_cnt = 0;
 extern int g_can_send_buzy_cnt;
 extern int can_send_buzy_id[10];
 extern uint8_t wakeup_source_mask_cycle;
-extern EventGroupHandle_t xSysEvents;
 void PM_Task(void* pvParameters)
 {
     Debug_Printf(PRINT_LEVEL_LOG,"PM_Task running. task name:%s\r\n",pcTaskGetName(NULL));

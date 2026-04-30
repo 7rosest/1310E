@@ -13,7 +13,7 @@
 extern uint8_t dbg_uart_user_buffer[100];
 extern uint8_t ble_uart_user_buffer[1024];
 extern uint8_t scm_uart_user_buffer[1024];
-extern uint8_t gps_uart_user_buffer[150];
+
 
 /*****************************************************************************
  *Function   :uart_txfifo_empty_interface
@@ -35,7 +35,6 @@ bool uart_txfifo_empty_interface(uint32_t uart_id)
 volatile uint8_t debug_uart_err = 0;
 volatile uint8_t scm_uart_err = 0;
 volatile uint8_t bt_uart_err = 0;
-volatile uint8_t gps_uart_err = 0;
 extern uint8_t g_sleep_flag;
 void uart_Async_transmit_interface(uint8_t uart_id, uint8_t *data, uint32_t size)
 {
@@ -53,12 +52,6 @@ Lpuart_Uart_Ip_StatusType uart_transmit_interface(uint8_t uart_id, uint8_t *data
 	}
 	switch(uart_id)
 	{
-	case GPS_UART:
-		if(gps_uart_err == 1)
-		{
-			return LPUART_UART_IP_STATUS_ERROR;
-		}
-		break;
 
 	case BLUETOOTH_UART:
 		if(bt_uart_err == 1)
@@ -113,12 +106,6 @@ void uart_set_baudrate_interface(uint8_t uart_id,uint32_t baud)
 		Lpuart_Uart_Ip_SetBaudRate(DEBUG_UART, baud, 30000000);
 		uart_receive_interface(DEBUG_UART, dbg_uart_user_buffer, 100);
 	}
-	else if(uart_id == GPS_UART)
-	{
-		Lpuart_Uart_Ip_AbortReceivingData(GPS_UART);
-		Lpuart_Uart_Ip_SetBaudRate(GPS_UART, baud, 30000000);
-		uart_receive_interface(GPS_UART, gps_uart_user_buffer, 100);
-	}
 }
 
 void uart_abortrcv_interface(uint8_t uart_id)
@@ -165,24 +152,16 @@ void uart_init_interface(uint8_t uart_id)
 		vTaskDelay(100);
 		uart_receive_interface(SCM_UART, scm_uart_user_buffer, 1024);
 	}
-	if(uart_id == GPS_UART)
-	{
-		Lpuart_Uart_Ip_Init(GPS_UART, &Lpuart_Uart_Ip_xHwConfigPB_3);
-		vTaskDelay(100);
-		uart_receive_interface(GPS_UART, gps_uart_user_buffer, 150);
-	}
 }
 
 extern void dbg_uart_rx_callback(uint8_t rx_data);
 extern void ble_uart_rx_callback(uint8_t rx_data);
 extern void scm_uart_rx_callback(uint8_t rx_data);
 extern void scmup_uart_rx_callback(uint8_t rx_data);
-extern void gps_uart_rx_callback(uint8_t rx_data);
 extern uint32_t Downlink_data1;
 extern  uint32_t bt_rcv1 ;
 extern uint8_t scm_ota_start;
 uint8_t g_BT_rebootcount = 0;
-
 #include "../../app/stcm/cmux.h"
 void UART_callback(const uint8 HwInstance, const Lpuart_Uart_Ip_EventType Event, void *UserData)
 {
@@ -319,36 +298,7 @@ void UART_callback(const uint8 HwInstance, const Lpuart_Uart_Ip_EventType Event,
 			scm_uart_err = 1;
 		}
 	}
-	else if(HwInstance == GPS_UART)
-	{
-		if(Event == LPUART_UART_IP_EVENT_END_TRANSFER)
-		{
-			Lpuart_Uart_Ip_AbortReceivingData(GPS_UART);
-			uart_receive_interface(GPS_UART, gps_uart_user_buffer, GPS_UART_LEN);
-		}
-		else if(Event == LPUART_UART_IP_EVENT_IDLE_STATE)
-		{
-			Lpuart_Uart_Ip_GetReceiveStatus(HwInstance,&BytesRemaining);
-			len = GPS_UART_LEN - BytesRemaining;
-			for(int i = 0; i < len; i++)
-			{
-				gps_uart_rx_callback(gps_uart_user_buffer[i]);
-			}
 
-			uart_receive_interface(GPS_UART, gps_uart_user_buffer, GPS_UART_LEN);
-		}
-		else if(Event == LPUART_UART_IP_EVENT_RX_FULL)
-		{
-			Lpuart_Uart_Ip_AbortReceivingData(GPS_UART);
-			uart_receive_interface(GPS_UART, gps_uart_user_buffer, GPS_UART_LEN);
-		}
-		else if(Event == LPUART_UART_IP_EVENT_ERROR)
-		{
-			Lpuart_Uart_Ip_AbortReceivingData(GPS_UART);
-//			uart_receive_interface(GPS_UART, gps_uart_user_buffer, 150);
-			gps_uart_err = 1;
-		}
-	}
 }
 void uart_error_event()
 {
@@ -366,10 +316,5 @@ void uart_error_event()
 	{
 		uart_receive_interface(BLUETOOTH_UART, ble_uart_user_buffer, 1024);
 		bt_uart_err = 0;
-	}
-	if(1 == gps_uart_err)
-	{
-		uart_receive_interface(GPS_UART, gps_uart_user_buffer, GPS_UART_LEN);
-		gps_uart_err = 0;
 	}
 }

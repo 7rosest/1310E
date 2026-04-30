@@ -31,20 +31,19 @@ static sendMsdCnt = 0;
 static int send_0x545_flag = STOP_SEND_0x545;//0;  //0 stop send, 1 satrt send
 
 extern bool atdflag;
-//char defalut_phone_number[15]="15586196038";
+
 char sca_number[]="8613010811500";
 static uint8_t connect_cnt = 0;
 uint8_t icc_state = ICC_ACTIVE;//0;          //1:丢失   0:正常
 
-//extern bool get_gps_state();
+
 extern char defalut_sms_phone_number[20];
 extern char defalut_call_phone_number[20];
 extern int SCM_START_FLAGE;
 
 //初始化的时候将flash存储的数据放到队列
-__attribute__ ((section(".my_data")))static uint8_t msd[MSD_BUFFER_LEN]={0};
-//__attribute__ ((section(".my_data")))static uint8_t shortmsg[S_MSG_BUFFER_LEN]={0};
-__attribute__ ((section(".my_data")))static uint8_t pdu[SMS_BUFFER_LEN] ={0};
+__attribute__ ((section(".my_data1")))static uint8_t msd[MSD_BUFFER_LEN]={0};
+__attribute__ ((section(".my_data1")))static uint8_t pdu[SMS_BUFFER_LEN] ={0};
 
 int     gMsdSendRetryTime = 0;
 uint8_t gMsdSendRetryCnt = 0;

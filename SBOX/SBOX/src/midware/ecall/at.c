@@ -30,8 +30,7 @@ extern void SCM_UART_SEND(const char *buf, int len);
 //extern AT_CMD_RST at_rst[RST_MAX];
 extern int SCM_START_FLAGE;
 //extern int scm300b_status;
-
-AT_INFO_T at_info;
+__attribute__ ((section(".my_data")))AT_INFO_T at_info;
 MSD_STATE_t gSmsSendState = MSD_ST_INIT;
 int gSmsSendTime = 0;
 __attribute__ ((section(".my_data")))static AT_CMD_T cur_at;
